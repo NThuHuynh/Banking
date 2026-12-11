@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Giao dịch ngân hàng</title>
+<meta name="claude:search" content="Dashboard phân tích giao dịch ngân hàng gồm 8 trang: tổng quan, kênh giao dịch, địa lý, số hóa, bất thường theo thời gian và các trang đề xuất. Có bộ lọc tuần, biểu đồ cột, đường, donut và bảng. Chuyển từ báo cáo Power BI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f6f5f2;--tx:#16181d;--mu:#7a7b80;--bd:#dcdad4;--ac:#f97316}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e0f11;--tx:#ecebe6;--mu:#8b8a85;--bd:#26272a;--ac:#fb923c}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:32px 24px;border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:28px}
+.br{font-weight:600;font-size:15px;letter-spacing:-.01em}.br span,.src{color:var(--mu);font-weight:400;font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{all:unset;cursor:pointer;padding:7px 0;color:var(--mu);display:flex;gap:12px;font-size:14px;transition:color .15s}
+nav button i{font-style:normal;font-size:11px;width:18px;padding-top:2px;font-variant-numeric:tabular-nums}
+nav button:hover{color:var(--tx)}nav button.on{color:var(--tx);font-weight:500}nav button.on i{color:var(--ac)}
+.src{margin-top:auto}
+main{padding:40px 48px 64px;max-width:1240px;width:100%}
+h2{margin:0 0 20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:32px;color:var(--mu);font-size:13px}
+select{background:none;color:var(--tx);border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:2px 4px;font:inherit}
+.grid{display:grid;gap:36px 40px;grid-template-columns:repeat(12,1fr)}
+.c{grid-column:span 12;min-width:0;border-top:1px solid var(--bd);padding-top:14px}
+@media(min-width:1000px){.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}}
+.grid>.s3{border-top:3px solid var(--k)}.s3:nth-child(1){--k:#2563eb}.s3:nth-child(2){--k:#10b981}.s3:nth-child(3){--k:#8b5cf6}.s3:nth-child(4){--k:#f97316}.s3 .k{color:var(--k)}.br:before{content:'';display:block;width:28px;height:6px;border-radius:3px;margin-bottom:14px;background:linear-gradient(90deg,#2563eb,#8b5cf6,#ec4899,#f97316)}
+.c h3{margin:0 0 14px;font-size:12px;color:var(--mu);font-weight:500}
+.k{font-size:40px;font-weight:500;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}.k small{font-size:12px;color:var(--mu);font-weight:400;display:block;letter-spacing:0;margin-top:6px}
+.cv{position:relative;height:280px}.cv.t{height:380px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{color:var(--mu);font-weight:500;font-size:12px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--bd)}td.r,th.r{text-align:right}
+.note{color:var(--mu);font-size:12px;margin-top:32px}.bad{color:var(--ac)}
+@media(max-width:999px){.app{display:block}aside{position:static;height:auto;padding:20px 16px 0;border:0;gap:12px}nav{flex-direction:row;overflow-x:auto;gap:18px;border-bottom:1px solid var(--bd)}nav button{white-space:nowrap;padding:8px 0}nav button i,.src{display:none}main{padding:24px 16px 48px}h2{font-size:26px}.k{font-size:32px}}
+</style></head><body>
+<div class="app"><aside><div class="br">Giao dịch ngân hàng<br><span>Dữ liệu 2026 · 37 chi nhánh</span></div><nav id="nav"></nav><div class="src">Chuyển từ BT_Nhóm.pbix</div></aside><main><h2 id="t"></h2><div class="bar" id="bar">Tuần <select id="w1"></select> – <select id="w2"></select></div><div id="pg"></div></main></div>
+<script>
+const D={"w":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,22,26,27,31,35,36,40,44,48,49],"ch":["ATM","KHÁC","NAPAS","SACOM","SMARTBANKING","VIETTIN","VNPAY"],"wt":{"ATM":[18.295,30.123,18.534,17.589,35.059,47.625,7.163,14.798,23.414,17.068,15.212,15.92,18.672,28.571,17.102,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"KHÁC":[0.0,0.0,0.0,0.0,0.0,1.452,0.0,0.0,0.0,0.0,1.914,1.547,1.471,1.718,1.387,0.864,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"NAPAS":[0.001,0.0,0.002,0.0,0.0,0.0,0.0,0.196,0.0,0.0,0.273,0.201,0.447,0.153,0.215,0.079,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"SACOM":[0.832,0.556,0.397,0.814,0.222,0.455,0.321,0.211,0.431,0.506,0.59,0.556,0.442,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"SMARTBANKING":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"VIETTIN":[0.17,0.0,0.0,0.0,0.666,0.0,0.0,0.0,0.418,0.0,0.0,0.0,0.118,0.324,0.0,0.0,0.405,0.691,0.117,0.518,0.435,0.497,0.22,0.438,0.863,0.345,0.176],"VNPAY":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.034,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"wn":{"ATM":[9352,12812,9808,9435,14187,18004,3221,7337,10293,8784,8340,8501,9601,12306,9000,0,0,0,0,0,0,0,0,0,0,0,0],"KHÁC":[0,0,0,0,0,41,0,0,0,0,40,39,43,44,40,26,0,0,0,0,0,0,0,0,0,0,0],"NAPAS":[11,0,21,6,4,0,0,72,0,0,106,116,111,106,96,76,0,0,0,0,0,0,0,0,0,0,0],"SACOM":[835,445,311,332,190,268,293,255,334,405,407,399,314,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"SMARTBANKING":[85,242,225,374,237,269,0,203,377,190,164,193,184,269,201,0,0,0,0,0,0,0,0,0,0,0,0],"VIETTIN":[132,0,0,0,299,0,0,0,235,0,0,0,84,147,0,0,215,235,71,191,244,169,78,230,294,145,86],"VNPAY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,13,0,0,0,0,0,0,0,0,0,0,0]},"br":[["BẠC LIÊU","BẠC LIÊU",32.021,17798],["BÌNH CHÁNH","TP.HCM",38.877,14777],["TÂN BÌNH","TP.HCM",30.507,12903],["BÌNH THUẬN","BÌNH THUẬN",17.296,10545],["BA THÁNG HAI","TP.HCM",21.703,10115],["CHỢ LỚN","TP.HCM",18.086,8242],["Không xác định","Không xác định",13.276,7731],["PHÚ MỸ HƯNG","TP.HCM",21.483,7256],["TÂN PHÚ","TP.HCM",13.358,6788],["ĐỒNG NAI","ĐỒNG NAI",12.627,5873],["BÀ CHIỂU","TP.HCM",12.415,5799],["THỐT NỐT","CẦN THƠ",14.885,5757],["THÁI BÌNH","THÁI BÌNH",11.645,4657],["ĐẮK LẮK","ĐẮK LẮK",6.82,4276],["CẦN THƠ","CẦN THƠ",8.236,4119],["KHÁNH HỘI","TP.HCM",10.59,3922],["BÌNH DƯƠNG","BÌNH DƯƠNG",7.056,3747],["PGD CHÁNH HƯNG","TP.HCM",6.432,3300],["BÌNH HÒA","BÌNH HÒA",5.035,3019],["ĐÀ NẴNG","ĐÀ NẴNG",6.009,2967],["SÓC TRĂNG","SÓC TRĂNG",4.681,2916],["HỘI SỞ","TP.HCM",6.053,2578],["TÂN ĐỊNH","TP.HCM",4.475,2368],["AN GIANG","AN GIANG",5.648,2045],["LÀO CAI","LÀO CAI",4.868,1960],["CÀ MAU","CÀ MAU",2.418,1567],["TIỀN GIANG","TIỀN GIANG",2.329,1473],["HẢI PHÒNG","HẢI PHÒNG",3.957,1176],["ĐỐNG ĐA","HÀ NỘI",1.847,914],["HUẾ","HUẾ",1.925,876],["CẦU GIẤY","HÀ NỘI",2.112,788],["LONG BIÊN","HÀ NỘI",0.551,288],["QUẢNG NINH","QUẢNG NINH",0.0,134],["HOÀN KIẾM","HÀ NỘI",0.641,78],["HÀ NỘI","HÀ NỘI",0.0,63],["BA ĐÌNH","HÀ NỘI",0.0,36],["TRUNG TÂM THẺ","TP.HCM",0.0,6]],"nb":36,"pv":[["TP.HCM",183.977],["BẠC LIÊU",32.021],["CẦN THƠ",23.121],["BÌNH THUẬN",17.296],["Không xác định",13.276],["ĐỒNG NAI",12.627],["THÁI BÌNH",11.645],["BÌNH DƯƠNG",7.056],["ĐẮK LẮK",6.82],["ĐÀ NẴNG",6.009],["AN GIANG",5.648],["HÀ NỘI",5.152]],"card":[["BÌNH DƯƠNG",731,721],["BÌNH THUẬN",571,551],["BẠC LIÊU",243,221],["BÌNH HÒA",221,218],["CÀ MAU",213,212],["BÌNH CHÁNH",139,109],["TÂN BÌNH",113,103],["BA THÁNG HAI",106,86],["TIỀN GIANG",94,90],["TÂN ĐỊNH",80,76],["HUẾ",72,71],["THÁI BÌNH",70,55]],"cardT":[3386,3186],"atmP":[["TP.HCM",76726],["BẠC LIÊU",17574],["BÌNH THUẬN",9963],["CẦN THƠ",9793],["ĐỒNG NAI",5807],["THÁI BÌNH",4509],["ĐẮK LẮK",4218],["BÌNH DƯƠNG",3607],["ĐÀ NẴNG",2873],["SÓC TRĂNG",2854]],"atmW":[[1,9352],[2,12812],[3,9808],[4,9435],[5,14187],[6,18004],[7,3221],[8,7337],[9,10293],[10,8784],[11,8340],[12,8501],[13,9601],[14,12306],[15,9000]],"atmB":[["BẠC LIÊU",14],["BÌNH THUẬN",11],["BÌNH CHÁNH",10],["BA THÁNG HAI",10],["ĐỒNG NAI",10],["PHÚ MỸ HƯNG",9],["BÌNH DƯƠNG",9],["THÁI BÌNH",8],["TÂN BÌNH",8],["ĐẮK LẮK",8]],"sb":[[1,85],[2,242],[3,225],[4,374],[5,237],[6,269],[8,203],[9,377],[10,190],[11,164],[12,193],[13,184],[14,269],[15,201]],"sbP":[["BÌNH THUẬN",544],["TP.HCM",458],["BÌNH HÒA",223],["BẠC LIÊU",219],["CÀ MAU",199],["QUẢNG NINH",129],["BÌNH DƯƠNG",116],["HÀ NỘI",116],["CHỢ LỚN",114],["HẢI PHÒNG",87]],"cat":[["Nhà hàng / Ăn uống",4.447],["Khách sạn / Lưu trú",2.256],["Y tế / CSSK",1.206],["Thương mại / Dịch vụ",0.887],["Tài chính",0.551],["Du lịch",0.406],["Xây dựng",0.224],["Other",0.215],["Khách hàng cá nhân",0.107],["Gym / Fitness",0.079]],"mer":[["Cong Ty Cp Viva La Vita","Nhà hàng / Ăn uống","TP.HCM",3977.6],["Riverside Hotel","Khách sạn / Lưu trú","TP.HCM",1511.7],["Vmedical","Y tế / CSSK","TP.HCM",1046.7],["Pgd Ham Tien","Tài chính","BÌNH THUẬN",490.8],["Ct Dv Va Tm Toan Thinh","Thương mại / Dịch vụ","HÀ NỘI",448.8],["Catba Ventures","Du lịch","HẢI PHÒNG",399.4],["Glamour Hotel","Khách sạn / Lưu trú","ĐÀ NẴNG",314.1],["Cty Tnhh Dt Va Phat Trien Quoc Te Qa","Thương mại / Dịch vụ","TP.HCM",294.9],["Cty Tnhh Tmdv Xay Dung Hai Thang","Xây dựng","BẠC LIÊU",224.1],["Majestic Hotel","Khách sạn / Lưu trú","THÁI BÌNH",223.8]],"act":[[1,26,1],[2,38,1],[3,32,1],[4,34,1],[5,37,1],[6,36,3],[8,31,0],[9,36,1],[10,37,2],[11,32,1],[12,34,5],[13,44,1],[14,41,2],[15,45,4]]};
+const $=s=>document.querySelector(s),f=(x,d=1)=>Number(x).toLocaleString('vi-VN',{maximumFractionDigits:d});
+const COL=['#2563eb','#f97316','#10b981','#8b5cf6','#ec4899','#eab308','#06b6d4'];Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.elements.bar.borderRadius=2;Chart.defaults.elements.line.borderWidth=2;Chart.defaults.elements.point.radius=0;Chart.defaults.elements.arc.borderWidth=0;
+let ch={},cur=0;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function idx(){const a=+$('#w1').value,b=+$('#w2').value;return D.w.map((w,i)=>w>=a&&w<=b?i:-1).filter(i=>i>=0)}
+function cv(id,type,labels,sets,o={}){
+ if(ch[id])ch[id].destroy();
+ const tx=getComputedStyle(document.body).color,gr='rgba(128,140,170,.2)';
+ ch[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:Object.assign({responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:sets.length>1||['doughnut','pie'].includes(type),labels:{color:tx}}},
+  scales:['doughnut','pie'].includes(type)?{}:{x:{ticks:{color:tx},grid:{display:false},border:{display:false},stacked:!!o.st},y:{ticks:{color:tx},border:{display:false},grid:{color:gr},stacked:!!o.st}}},o.o||{})});}
+const card=(t,id,cls='s6',h='')=>`<div class="c ${cls}"><h3>${t}</h3><div class="cv ${h}"><canvas id="${id}"></canvas></div></div>`;
+const kpi=(t,v,s='')=>`<div class="c s3"><h3>${t}</h3><div class="k">${v}<small>${s}</small></div></div>`;
+const tbl=(t,head,rows,cls='s6')=>`<div class="c ${cls}"><h3>${t}</h3><div class="sc"><table><tr>${head.map((h,i)=>`<th class="${i>=head.length-1?'r':''}">${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i>=r.length-1?'r':''}">${c}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+const bars=(id,rows,lab,h='',horiz=true,c=0)=>cv(id,'bar',rows.map(r=>r[0]),[{label:lab,data:rows.map(r=>r[1]),backgroundColor:COL[c]}],{o:{indexAxis:horiz?'y':'x'}});
+const P=[
+ ['OVERVIEW',()=>{const I=idx(),tv=sum(D.ch.map(c=>sum(I.map(i=>D.wt[c][i])))),tn=sum(D.ch.map(c=>sum(I.map(i=>D.wn[c][i]))));
+  $('#pg').innerHTML=`<div class="grid">${kpi('Tổng giá trị giao dịch',f(tv)+' tỷ','VND')}${kpi('Tổng số giao dịch',f(tn,0))}${kpi('Số chi nhánh',D.nb)}${kpi('Thẻ phát hành',f(D.cardT[0],0),'Thẻ mở mới: '+f(D.cardT[1],0))}
+  ${card('Xu hướng giao dịch theo tuần','a','s8')}${card('Tỷ trọng theo kênh (giá trị)','b','s4')}${card('Phân bố giá trị theo tỉnh thành (tỷ VND)','c','s6')}${card('10 chi nhánh có lượng giao dịch cao','d','s6')}${card('10 chi nhánh có lượng giao dịch thấp','e','s6')}</div>
+  <p class="note">Biểu đồ tỉnh thành và chi nhánh tính trên toàn bộ kỳ (không phụ thuộc bộ lọc tuần).</p>`;
+  cv('a','bar',I.map(i=>'T'+D.w[i]),[{label:'Số giao dịch',data:I.map(i=>sum(D.ch.map(c=>D.wn[c][i]))),backgroundColor:COL[0],yAxisID:'y'},{type:'line',label:'Giá trị (tỷ)',data:I.map(i=>sum(D.ch.map(c=>D.wt[c][i]))),borderColor:COL[1],yAxisID:'y1'}],{o:{scales:{y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+  cv('b','doughnut',D.ch,[{data:D.ch.map(c=>sum(I.map(i=>D.wt[c][i]))),backgroundColor:COL}]);
+  bars('c',D.pv,'Tỷ VND',0,false,2);const b=D.br.filter(x=>x[0]!='Không xác định');
+  bars('d',b.slice(0,10).map(x=>[x[0],x[3]]),'Số GD');bars('e',b.slice(-10).reverse().map(x=>[x[0],x[3]]),'Số GD',0,true,3)}],
+ ['Insight kênh giao dịch',()=>{const I=idx();
+  $('#pg').innerHTML=`<div class="grid">${card('Số giao dịch theo kênh và tuần','a','s7')}${card('Giá trị giao dịch theo kênh (tỷ VND)','b','s5')}${tbl('Tổng hợp theo kênh',['Kênh','Số GD','Giá trị (tỷ)'],D.ch.map(c=>[c,f(sum(I.map(i=>D.wn[c][i])),0),f(sum(I.map(i=>D.wt[c][i])),2)]),'s12')}</div>`;
+  cv('a','bar',I.map(i=>'T'+D.w[i]),D.ch.map((c,k)=>({label:c,data:I.map(i=>D.wn[c][i]),backgroundColor:COL[k]})),{st:1});
+  bars('b',D.ch.map(c=>[c,sum(I.map(i=>D.wt[c][i]))]),'Tỷ VND',0,true,1)}],
+ ['Insight địa lý',()=>{
+  $('#pg').innerHTML=`<div class="grid">${card('Giá trị giao dịch theo tỉnh thành (tỷ VND)','a','s6','t')}${card('Phân bổ giao dịch ATM theo tỉnh thành','b','s6','t')}${card('Số lượng thẻ phát hành theo chi nhánh','c','s12')}</div>`;
+  bars('a',D.pv,'Tỷ VND',0,true,4);cv('b','pie',D.atmP.map(x=>x[0]),[{data:D.atmP.map(x=>x[1]),backgroundColor:[...COL,'#94a3b8','#14b8a6','#a855f7']}]);
+  cv('c','bar',D.card.map(x=>x[0]),[{label:'Tổng phát hành',data:D.card.map(x=>x[1]),backgroundColor:COL[0]},{label:'Mở mới',data:D.card.map(x=>x[2]),backgroundColor:COL[1]}])}],
+ ['Insight số hóa',()=>{
+  $('#pg').innerHTML=`<div class="grid">${card('Đăng ký MB (Smartbanking) theo tuần','a','s6')}${card('Giao dịch ATM theo tuần','b','s6')}${card('Smartbanking theo tỉnh thành (top 10)','c','s6')}${card('Trạng thái hoạt động theo tuần','d','s6')}</div>`;
+  cv('a','line',D.sb.map(x=>'T'+x[0]),[{label:'Số giao dịch',data:D.sb.map(x=>x[1]),borderColor:COL[0],backgroundColor:'rgba(37,99,235,.16)',fill:true,tension:.3}]);
+  cv('b','line',D.atmW.map(x=>'T'+x[0]),[{label:'GD ATM',data:D.atmW.map(x=>x[1]),borderColor:COL[2],backgroundColor:'rgba(16,185,129,.2)',fill:true,tension:.3}]);
+  bars('c',D.sbP,'Số GD',0,true,6);
+  cv('d','bar',D.act.map(x=>'T'+x[0]),[{label:'Active',data:D.act.map(x=>x[1]),backgroundColor:COL[0]},{label:'Auto Lock',data:D.act.map(x=>x[2]),backgroundColor:COL[1]}])}],
+ ['Anomalies về thời gian',()=>{const I=idx(),v=I.map(i=>sum(D.ch.map(c=>D.wt[c][i]))),mu=sum(v)/(v.length||1),sd=Math.sqrt(sum(v.map(x=>(x-mu)**2))/(v.length||1)),z=v.map(x=>sd?(x-mu)/sd:0);
+  const out=I.filter((_,k)=>Math.abs(z[k])>1.5).map(i=>'T'+D.w[i]);
+  $('#pg').innerHTML=`<div class="grid">${card('Tổng giá trị GD theo tuần (tỷ VND) — cột đỏ là tuần bất thường','a','s8','t')}<div class="c s4"><h3>Tuần bất thường</h3><div class="k ${out.length?'bad':''}">${out.length?out.join(', '):'Không có'}<small>Lệch hơn 1,5 độ lệch chuẩn so với trung bình ${f(mu)} tỷ/tuần</small></div></div></div>`;
+  cv('a','bar',I.map(i=>'T'+D.w[i]),[{label:'Tỷ VND',data:v,backgroundColor:z.map(x=>Math.abs(x)>1.5?COL[1]:COL[0])}])}],
+ ['REC — Đối tác',()=>{
+  $('#pg').innerHTML=`<div class="grid">${tbl('Top 10 đơn vị chấp nhận thẻ theo giá trị ròng',['Đơn vị','Lĩnh vực','Tỉnh','Giá trị (triệu)'],D.mer,'s12')}</div>`}],
+ ['REC2 — ATM',()=>{
+  $('#pg').innerHTML=`<div class="grid">${card('Số ATM theo chi nhánh (top 10)','a','s12','t')}</div>`;bars('a',D.atmB,'Số ATM',0,true,5)}],
+ ['REC3 — Lĩnh vực',()=>{
+  $('#pg').innerHTML=`<div class="grid">${card('Giá trị GD theo lĩnh vực (tỷ VND)','a','s7','t')}${tbl('Chi tiết',['Lĩnh vực','Giá trị (tỷ)'],D.cat.map(x=>[x[0],f(x[1],2)]),'s5')}</div>`;bars('a',D.cat,'Tỷ VND',0,true,1)}]
+];
+$('#nav').innerHTML=P.map((p,i)=>`<button data-i="${i}"><i>0${i+1}</i>${p[0]}</button>`).join('');
+const opt=D.w.map(w=>`<option>${w}</option>`).join('');$('#w1').innerHTML=opt;$('#w2').innerHTML=opt;$('#w1').value=1;$('#w2').value=16;
+function show(i){cur=i;$('#t').textContent=P[i][0];document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',k==i));$('#bar').style.display=[0,1,4].includes(i)?'flex':'none';Object.values(ch).forEach(c=>c.destroy());ch={};P[i][1]()}
+$('#nav').onclick=e=>{if(e.target.dataset.i!=null)show(+e.target.dataset.i)};
+$('#w1').onchange=$('#w2').onchange=()=>show(cur);
+show(0);
+</script></body></html>
